@@ -20,7 +20,7 @@ const COLS = ["eventos", "recetas", "items"];
 
 let S = { eventos: {}, recetas: {}, items: {} };
 let recetario = [], store = null, quien = null, salir = null, listo = false;
-let arrastrando = false, pendiente = false, borrando = false;
+let arrastrando = false, pendiente = false;
 /* La vista es de cada teléfono: qué evento se ve, pendientes/todo, y qué está contraído. */
 let V = { filtro: "", ver: "pendientes", grupoTodos: "pasillo", grupoEvento: "receta", abierto: {} };
 try { V = { ...V, ...JSON.parse(localStorage.getItem(KEY_VISTA) || "{}") }; } catch (e) { /* se usa la vista normal */ }
@@ -176,7 +176,6 @@ function vaciar(evs) {
   const its = evs.flatMap(e => itemsDe(e.id)), rs = evs.flatMap(e => recetasDe(e.id));
   const donde = evs.length === 1 ? "\"" + evs[0].nombre + "\"" : "TODOS los eventos (" + evs.map(e => e.nombre).join(", ") + ")";
   if (!confirm("¿Eliminar todo lo de " + donde + " para los dos?\n" + detalle(its) + (rs.length ? " y " + plural(rs.length, "receta", "recetas") : "") + ".\n" + (evs.length === 1 ? "El evento se queda, pero vacío." : "Los eventos se quedan, pero vacíos."))) return;
-  borrando = false;
   quitar([...rs.map(x => ["recetas", x.id]), ...its.map(i => ["items", i.id])], "Lista vacía");
 }
 function borrarReceta(r) {
@@ -196,7 +195,7 @@ function duplicarEvento(e) {
   itemsDe(viejo).forEach(({ id: _, ...o }, k) => ops.push(["items", id + "i" + k, { ...o, evento: id, receta: mapa[o.receta] || "", hecho: false, por: "", voy: "" }]));
   store.lote(ops); filtrar(id); toast("Copia lista, con todo sin tachar");
 }
-function filtrar(id) { borrando = false; V.filtro = id; guardarVista(); render(); window.scrollTo(0, 0); }
+function filtrar(id) { V.filtro = id; guardarVista(); render(); window.scrollTo(0, 0); }
 
 /* ---------- diálogos ---------- */
 function dialogo(titulo, construir, alGuardar, txtGuardar) {
@@ -325,8 +324,8 @@ function filaItem(i, enPasillo) {
   info.onclick = () => dlgItem(i);
   const f = el("div", { className: "item" + (i.hecho ? " hecho" : "") }, [chk, info]);
   f.dataset.id = i.id;
-  if (borrando) f.append(boton("🗑️", "Eliminar " + i.nombre, () => quitar([["items", i.id]], "Eliminado: " + i.nombre)));
-  else if (i.hecho) f.append(cara(i.por) || "");
+  f.append(boton("🗑️", "Eliminar " + i.nombre, () => quitar([["items", i.id]], "Eliminado: " + i.nombre), "ic basura"));
+  if (i.hecho) f.append(cara(i.por) || "");
   else {
     const v = PERSONAS[i.voy] ? i.voy : "";
     const b = boton("", v === quien ? "Ya no voy por este" : v ? PERSONAS[v].nombre + " va por este. Toca para ir tú" : "Yo voy por este",
@@ -340,7 +339,7 @@ function filas(its, campo) {
   const caja = el("div"), pend = its.filter(i => !i.hecho), arr = el("div", { className: "filas" }, pend.map(i => filaItem(i, campo === "ordenP")));
   caja.append(arr);
   if (V.ver === "todo") its.filter(i => i.hecho).forEach(i => caja.append(filaItem(i, campo === "ordenP")));
-  if (pend.length > 1 && !borrando) Sortable.create(arr, {
+  if (pend.length > 1) Sortable.create(arr, {
     handle: ".asa", animation: 160, forceFallback: true, fallbackTolerance: 3, ghostClass: "sortable-ghost", chosenClass: "sortable-chosen",
     onStart: () => { arrastrando = true; },
     onEnd: () => {
@@ -358,7 +357,7 @@ function grupo(clave, titulo, its, campo, extra, nota) {
     el("span", { className: "cta" + (c.completo ? " ok" : ""), textContent: c.completo ? "✅ " + (clave.startsWith("p:") ? "Completo" : "Completada") : c.hechos + "/" + c.total })]);
   cab.setAttribute("aria-expanded", abierto);
   cab.onclick = () => { V.abierto[k] = !abierto; guardarVista(); render(); };
-  const caja = el("section", { className: "caja" + (c.completo ? " lista" : "") }, [el("div", { className: "cabeza" }, [cab, ...(borrando ? [boton("🗑️", "Eliminar sección " + titulo, () => borrarSeccion(titulo, its, clave.startsWith("r:") ? clave.slice(2) : ""))] : extra || [])])]);
+  const caja = el("section", { className: "caja" + (c.completo ? " lista" : "") }, [el("div", { className: "cabeza" }, [cab, boton("🗑️", "Eliminar sección " + titulo, () => borrarSeccion(titulo, its, clave.startsWith("r:") ? clave.slice(2) : ""), "ic basura"), ...(extra || [])])]);
   if (abierto) {
     if (nota) caja.append(el("p", { className: "nota", textContent: nota }));
     if (!its.length) caja.append(el("p", { className: "nota", textContent: "Todavía sin productos." }));
@@ -428,13 +427,9 @@ function render() {
       frag.append(cabezaEvento(e, its));
     }
     const hayAlgo = c.total > 0 || vistos.some(e => recetasDe(e.id).length);
-    if (!hayAlgo) borrando = false;
-    const modo = v => () => { borrando = v; render(); };
-    if (borrando) frag.append(el("div", { className: "agrega borrando" }, [el("span", { textContent: "Toca 🗑️ en lo que quieras quitar" }),
-      boton("Eliminar todo", "Eliminar todo", () => vaciar(vistos), "chip peligro"), boton("Listo", "Terminar de eliminar", modo(false), "chip")]));
-    else frag.append(el("div", { className: "agrega" }, [
+    frag.append(el("div", { className: "agrega" }, [
       V.filtro && boton("＋ Receta", "Agregar receta", () => dlgReceta(V.filtro), "chip"), V.filtro && boton("📋 Pegar", "Pegar lista", () => dlgPegar(V.filtro), "chip"),
-      hayAlgo && boton("🗑️ Eliminar", "Eliminar productos, secciones o todo", modo(true), "chip fin")]));
+      hayAlgo && boton("🗑️ Todo", "Eliminar todo", () => vaciar(vistos), "chip fin")]));
     if (pas) dibujarPasillos(its, frag);
     else vistos.forEach(e => { const suyos = itemsDe(e.id); if (!V.filtro) frag.append(cabezaEvento(e, suyos)); dibujarEvento(e, suyos, frag); });
     if (!c.total) frag.append(el("p", { className: "cargando", textContent: "Agrega el primer producto aquí abajo 👇" }));

@@ -29,5 +29,5 @@ Claude no puede leer ni cambiar estos datos; para darle una receta a la pareja s
 - Todas las claves de localStorage y cachés llevan el prefijo `nuestro-super`: el dominio se comparte con otras apps.
 - Al cambiar CSS o JS, subir `?v=` en `index.html`. Si cambia la lista de archivos, también `CACHE` y `BASE` en `sw.js`.
 - Versión 2 pendiente: consultar precios de supermercados (el campo `precio` ya existe).
-- Modo eliminar (`borrando`, no se guarda): muestra 🗑️ en productos y secciones y "Eliminar todo". `quitar()` borra y
-  ofrece Deshacer. "Eliminar todo" vacía los eventos que se están viendo, pero no los elimina.
+- 🗑️ siempre visible en productos (sin confirmar) y secciones (confirma). "🗑️ Todo" vacía los eventos que se están
+  viendo, pero no los elimina. Todo pasa por `quitar()`, que ofrece Deshacer.
