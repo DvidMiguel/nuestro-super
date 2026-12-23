@@ -1,0 +1,21 @@
+{
+  "recetas": [
+    {
+      "id": "sangria",
+      "emoji": "🍷",
+      "nombre": "Sangría",
+      "nota": "Sugerencia para unas 8 personas. Ajusten cantidades al gusto.",
+      "items": [
+        { "nombre": "Vino tinto", "cant": "2 botellas", "nota": "seco y sencillo", "pasillo": "bebidas" },
+        { "nombre": "Agua gaseosa o soda", "cant": "1 litro", "nota": "agregar al servir", "pasillo": "bebidas" },
+        { "nombre": "Jugo de naranja", "cant": "2 tazas", "pasillo": "bebidas" },
+        { "nombre": "Naranjas", "cant": "3", "pasillo": "frutas" },
+        { "nombre": "Manzanas", "cant": "2", "pasillo": "frutas" },
+        { "nombre": "Limones", "cant": "3", "pasillo": "frutas" },
+        { "nombre": "Azúcar", "cant": "1/4 taza", "nota": "al gusto", "pasillo": "abarrotes" },
+        { "nombre": "Canela en raja", "cant": "2 rajas", "pasillo": "abarrotes" },
+        { "nombre": "Hielo", "cant": "1 bolsa", "pasillo": "congelados" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c62828">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Nuestro Súper">
+<title>Nuestro Súper</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+<link rel="apple-touch-icon" href="img/icono.png">
+<link rel="stylesheet" href="css/estilos.css?v=1">
+</head>
+<body>
+<header>
+  <div class="av"><img src="img/avatar/ella.jpg" alt="Ella"><svg class="hat" viewBox="0 0 120 80"><path d="M12 58 C20 20 50 6 86 10 C84 24 96 40 108 58 Z" fill="#c62828"/><rect x="6" y="52" width="108" height="20" rx="10" fill="#fff"/><circle cx="92" cy="10" r="10" fill="#fff"/></svg></div>
+  <h1>Nuestro Súper 🛒</h1>
+  <div class="av"><img src="img/avatar/yo.jpg" alt="Yo"><svg class="hat" viewBox="0 0 120 80"><path d="M12 58 C20 20 50 6 86 10 C84 24 96 40 108 58 Z" fill="#1b8a4b"/><rect x="6" y="52" width="108" height="20" rx="10" fill="#fff"/><circle cx="92" cy="10" r="10" fill="#fff"/></svg></div>
+</header>
+<div id="fijo" hidden><nav id="nav"></nav><div id="mini"></div></div>
+<main id="main"><p class="cargando">Cargando…</p></main>
+<footer id="pie"></footer>
+<form id="barra" hidden>
+  <select id="destino" aria-label="Agregar a"></select>
+  <input id="nuevo" type="text" placeholder="Agregar producto…" aria-label="Producto nuevo" autocomplete="off" enterkeyhint="done">
+  <button class="btn" type="submit" aria-label="Agregar">＋</button>
+</form>
+<div id="toast" role="status" hidden></div>
+<script src="js/vendor/Sortable.min.js"></script>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
